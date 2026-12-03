@@ -45,7 +45,7 @@ def main():
     subprocess.run(["node", str(ROOT / "src" / "shot.js"), str(build), str(out)], check=True)
     ig = instagram_day(d)
     meta = {"date": d.isoformat(), "instagram": bool(ig),
-            "files": [f"output/{d:%Y}/{d:%m}/{d:%d}/{k}.png" for k in ("nichiban", "getsuban", "nenban")]}
+            "files": [f"output/{d:%Y}/{d:%m}/{d:%d}/{k}.jpg" for k in ("nichiban", "getsuban", "nenban")]}
     if ig:
         meta["caption"] = caption(i, ig)
         (out / "caption.txt").write_text(meta["caption"], encoding="utf-8")

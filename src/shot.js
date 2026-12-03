@@ -9,7 +9,7 @@ const path = require('path');
     await p.goto('file://' + path.join(inDir, k + '.html'));
     await p.evaluate(() => document.fonts.ready);
     await p.waitForTimeout(300);
-    await p.screenshot({path: path.join(outDir, k + '.png')});
+    await p.screenshot({path: path.join(outDir, k + '.jpg'), type: 'jpeg', quality: 90});
   }
   await b.close();
 })();
