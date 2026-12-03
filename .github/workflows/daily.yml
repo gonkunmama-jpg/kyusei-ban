@@ -1,0 +1,64 @@
+name: 毎日の盤画像
+
+on:
+  schedule:
+    # 毎朝6時（日本時間）ごろ。GitHub の混雑で数分〜十数分遅れることがあります
+    - cron: "55 20 * * *"
+  workflow_dispatch:
+    inputs:
+      date:
+        description: "作る日付（YYYY-MM-DD、空欄なら今日）"
+        required: false
+      post:
+        description: "Instagram に投稿する（投稿日の場合のみ）"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+concurrency: daily
+
+jobs:
+  daily:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: ブラウザの準備
+        run: |
+          npm install
+          npx playwright install --with-deps chromium
+
+      - name: 画像を作る
+        id: gen
+        run: python src/main.py ${{ inputs.date }}
+
+      - name: GitHub に保存する
+        id: save
+        run: |
+          git config user.name "kyusei-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add output
+          git commit -m "盤画像 $(date -u -d '+9 hours' +%Y-%m-%d)" || echo "変更なし"
+          git push
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      - name: Instagram に投稿する
+        if: steps.gen.outputs.instagram == 'true' && (github.event_name == 'schedule' || inputs.post)
+        env:
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          IMAGE_BASE_URL: https://raw.githubusercontent.com/${{ github.repository }}/${{ steps.save.outputs.sha }}/
+        run: |
+          if [ -z "$IG_ACCESS_TOKEN" ]; then echo "Instagram の設定がまだなので投稿をスキップします"; exit 0; fi
+          sleep 10
+          python src/post_instagram.py ${{ steps.gen.outputs.meta }}
