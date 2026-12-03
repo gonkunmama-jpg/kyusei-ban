@@ -54,7 +54,7 @@ def main():
     gh = os.environ.get("GITHUB_OUTPUT")
     if gh:
         with open(gh, "a") as fp:
-            fp.write(f"instagram={'true' if ig else 'false'}\nmeta=output/{d:%Y}/{d:%m}/{d:%d}/meta.json\n")
+            fp.write(f"date={d.isoformat()}\ninstagram={'true' if ig else 'false'}\nmeta=output/{d:%Y}/{d:%m}/{d:%d}/meta.json\n")
 
 if __name__ == "__main__":
     main()
